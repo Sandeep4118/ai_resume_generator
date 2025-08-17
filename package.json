@@ -1,0 +1,22 @@
+{
+  "name": "ai-resume-generator-tests",
+  "version": "1.0.0",
+  "description": "Test scripts for AI Resume Generator",
+  "main": "test-backend.js",
+  "scripts": {
+    "test": "node test-backend.js",
+    "test:backend": "node test-backend.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.9"
+  },
+  "devDependencies": {},
+  "keywords": [
+    "resume",
+    "ai",
+    "testing",
+    "backend"
+  ],
+  "author": "AI Resume Generator Team",
+  "license": "MIT"
+}

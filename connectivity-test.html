@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backend Connectivity Test</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.7.9/axios.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-result { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background-color: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Backend-Frontend Connectivity Test</h1>
+    
+    <div id="test-results"></div>
+    
+    <button onclick="testBackendConnection()">Test Backend Connection</button>
+    <button onclick="testAPIEndpoint()">Test API Endpoint</button>
+    <button onclick="testFullWorkflow()">Test Full Workflow</button>
+    
+    <script>
+        const API_BASE_URL = "http://localhost:8080";
+        const API_ENDPOINT = "/api/v1/resume/generate";
+        
+        function addResult(message, type = 'info') {
+            const resultsDiv = document.getElementById('test-results');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `test-result ${type}`;
+            resultDiv.innerHTML = `<strong>${new Date().toLocaleTimeString()}:</strong> ${message}`;
+            resultsDiv.appendChild(resultDiv);
+        }
+        
+        async function testBackendConnection() {
+            addResult('Testing basic backend connectivity...', 'info');
+            
+            try {
+                const response = await axios.get(`${API_BASE_URL}/actuator/health`);
+                addResult('✅ Backend server is running and healthy!', 'success');
+                addResult(`Response: ${JSON.stringify(response.data)}`, 'info');
+            } catch (error) {
+                if (error.code === 'ECONNREFUSED') {
+                    addResult('❌ Backend server is not running on port 8080', 'error');
+                    addResult('Please start the Java Spring Boot application', 'error');
+                } else {
+                    addResult(`❌ Connection error: ${error.message}`, 'error');
+                }
+            }
+        }
+        
+        async function testAPIEndpoint() {
+            addResult('Testing API endpoint...', 'info');
+            
+            try {
+                const testData = {
+                    userDescription: "I am a software developer with 3 years of experience in Java and Spring Boot. I have worked on web applications and REST APIs."
+                };
+                
+                addResult(`Sending request to: ${API_BASE_URL}${API_ENDPOINT}`, 'info');
+                addResult(`Request payload: ${JSON.stringify(testData)}`, 'info');
+                
+                const response = await axios.post(`${API_BASE_URL}${API_ENDPOINT}`, testData);
+                
+                addResult('✅ API endpoint is working correctly!', 'success');
+                addResult(`Response status: ${response.status}`, 'info');
+                addResult(`Response data structure: ${JSON.stringify(response.data, null, 2)}`, 'info');
+                
+                // Check response structure
+                if (response.data && response.data.data) {
+                    addResult('✅ Response structure is correct', 'success');
+                } else {
+                    addResult('⚠️ Response structure may be unexpected', 'error');
+                }
+                
+            } catch (error) {
+                if (error.response) {
+                    addResult(`❌ API Error: ${error.response.status} - ${error.response.statusText}`, 'error');
+                    addResult(`Error details: ${JSON.stringify(error.response.data)}`, 'error');
+                } else if (error.request) {
+                    addResult('❌ Network Error: No response received', 'error');
+                } else {
+                    addResult(`❌ Error: ${error.message}`, 'error');
+                }
+            }
+        }
+        
+        async function testFullWorkflow() {
+            addResult('Testing complete workflow...', 'info');
+            
+            // Test 1: Backend connection
+            try {
+                await axios.get(`${API_BASE_URL}/actuator/health`);
+                addResult('✅ Step 1: Backend connection - PASSED', 'success');
+            } catch (error) {
+                addResult('❌ Step 1: Backend connection - FAILED', 'error');
+                return;
+            }
+            
+            // Test 2: API endpoint
+            try {
+                const testData = {
+                    userDescription: "Test user description for connectivity verification."
+                };
+                
+                const response = await axios.post(`${API_BASE_URL}${API_ENDPOINT}`, testData);
+                
+                if (response.data && response.data.data) {
+                    addResult('✅ Step 2: API endpoint - PASSED', 'success');
+                    addResult('✅ Step 3: Response structure - PASSED', 'success');
+                    addResult('🎉 All connectivity tests PASSED! Frontend and backend are properly connected.', 'success');
+                } else {
+                    addResult('❌ Step 3: Response structure - FAILED', 'error');
+                }
+                
+            } catch (error) {
+                addResult('❌ Step 2: API endpoint - FAILED', 'error');
+                addResult(`Error: ${error.message}`, 'error');
+            }
+        }
+        
+        // Auto-run basic test on page load
+        window.onload = function() {
+            addResult('Page loaded. Ready to test connectivity.', 'info');
+            addResult(`Backend URL: ${API_BASE_URL}`, 'info');
+            addResult(`API Endpoint: ${API_ENDPOINT}`, 'info');
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Generator - Create Professional Resumes</title>
+    <meta name="description" content="Generate professional resumes with AI. Create stunning resumes in minutes with our intelligent resume builder.">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📄</text></svg>">
+    
+    <!-- CSS Libraries -->
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.23/dist/full.css" rel="stylesheet" type="text/css" />
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@3.4.17/dist/tailwind.min.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-white to-purple-50 min-h-screen">
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="fixed inset-0 bg-gradient-to-br from-blue-600 to-purple-700 flex items-center justify-center z-50 transition-opacity duration-1000">
+        <div class="text-center text-white">
+            <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-white mx-auto mb-4"></div>
+            <h2 class="text-2xl font-bold mb-2">AI Resume Generator</h2>
+            <p class="text-blue-100">Loading amazing features...</p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar shadow-lg bg-white/80 backdrop-blur-md sticky top-0 z-40 transition-all duration-300" id="navbar">
+        <div class="navbar-start">
+            <div class="dropdown">
+                <div tabindex="0" role="button" class="btn btn-ghost lg:hidden">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16"></path>
+                    </svg>
+                </div>
+                <ul tabindex="0" class="menu menu-sm dropdown-content bg-white/95 backdrop-blur-md rounded-box z-[1] mt-3 w-52 p-2 shadow-xl">
+                    <li><a href="#about" onclick="showAbout()" class="hover:text-blue-600 transition-colors">About</a></li>
+                    <li><a href="#services" onclick="showServices()" class="hover:text-blue-600 transition-colors">Services</a></li>
+                    <li><a href="#contact" onclick="showContact()" class="hover:text-blue-600 transition-colors">Contact Us</a></li>
+                </ul>
+            </div>
+            <a href="#" class="btn btn-ghost text-xl font-bold text-gradient" onclick="showHome()">
+                <i class="fas fa-brain text-blue-600 mr-2"></i>AI Resume Maker
+            </a>
+        </div>
+        <div class="navbar-center hidden lg:flex">
+            <ul class="menu menu-horizontal px-1">
+                <li><a href="#about" onclick="showAbout()" class="hover:text-blue-600 transition-colors">About</a></li>
+                <li><a href="#services" onclick="showServices()" class="hover:text-blue-600 transition-colors">Services</a></li>
+                <li><a href="#contact" onclick="showContact()" class="hover:text-blue-600 transition-colors">Contact Us</a></li>
+            </ul>
+        </div>
+        <div class="navbar-end">
+            <button class="btn btn-primary btn-sm" onclick="showGenerateResume()">
+                <i class="fas fa-magic mr-2"></i>Get Started
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main id="main-content" class="mt-5 p-10 flex flex-col gap-3 items-center justify-center font-sans min-h-screen">
+        <!-- Content will be dynamically loaded here -->
+    </main>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50"></div>
+
+    <!-- Floating Action Button -->
+    <div class="fixed bottom-6 right-6 z-40">
+        <button id="fab" class="btn btn-circle btn-primary shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-110" onclick="scrollToTop()">
+            <i class="fas fa-arrow-up"></i>
+        </button>
+    </div>
+
+    <!-- Particle Background -->
+    <div id="particles-js" class="fixed inset-0 pointer-events-none z-0"></div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/axios@1.7.9/dist/axios.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/particles.js/2.0.0/particles.min.js"></script>
+    
+    <!-- Check if Axios is loaded -->
+    <script>
+        if (typeof axios === 'undefined') {
+            console.error('Axios failed to load. Trying alternative CDN...');
+            // Fallback to alternative CDN
+            const script = document.createElement('script');
+            script.src = 'https://cdn.jsdelivr.net/npm/axios@1.7.9/dist/axios.min.js';
+            script.onload = function() {
+                console.log('Axios loaded from fallback CDN');
+                // Initialize the application after Axios loads
+                if (typeof initApplication === 'function') {
+                    initApplication();
+                }
+            };
+            script.onerror = function() {
+                console.error('Failed to load Axios from all CDNs');
+                alert('Error: Could not load required libraries. Please check your internet connection and refresh the page.');
+            };
+            document.head.appendChild(script);
+        } else {
+            console.log('Axios loaded successfully');
+        }
+    </script>
+    
+    <script src="script.js"></script>
+</body>
+</html>
